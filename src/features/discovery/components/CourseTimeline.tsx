@@ -179,7 +179,6 @@ export function CourseTimeline({
     index,
     slot,
     place,
-    position,
     walkMinutes,
     hoursUnknown,
     distanceMeters,
@@ -192,7 +191,10 @@ export function CourseTimeline({
         {index > 0 && (
           <div className="local-course-stop-controls">
             <p className="local-course-distance">
-              {`${t("Est. walk", "예상 도보")} ${walkMinutes}${t(" min", "분")} (${t("Straight line", "직선 거리")} ${formatDistance.format(distanceMeters)})`}
+              {language === "en"
+                ? // Short enough to share the row with "Change from here".
+                  `~${walkMinutes} min walk · ${formatDistance.format(distanceMeters)} straight`
+                : `${t("Est. walk", "예상 도보")} ${walkMinutes}${t(" min", "분")} (${t("Straight line", "직선 거리")} ${formatDistance.format(distanceMeters)})`}
             </p>
             {!exiting && changeFromHere && (
               <button
@@ -209,7 +211,9 @@ export function CourseTimeline({
         )}
         <div className="local-course-stop">
           <span className="local-course-pin" aria-hidden="true">
-            {position}
+            {/* Visit order shown to people; the server position is a slot
+                index that starts above 1 when the course begins later. */}
+            {index + 1}
           </span>
           <button
             className="local-course-stop-detail"
@@ -243,11 +247,15 @@ export function CourseTimeline({
                   </span>
                   {reasons.length > 0 && (
                     <span className="local-course-reasons">
-                      {reasons.slice(0, shownCourseReasons).map((reason) => (
-                        <span key={reason.code}>
-                          {courseReasonText(reason, language)}
-                        </span>
-                      ))}
+                      <LocalIcon name="sparkles" size={12} />
+                      <span>
+                        {/* One reason per line, each kept whole. */}
+                        {reasons.slice(0, shownCourseReasons).map((reason) => (
+                          <span key={reason.code}>
+                            {courseReasonText(reason, language)}
+                          </span>
+                        ))}
+                      </span>
                     </span>
                   )}
                   <span className="local-course-photo-credit">

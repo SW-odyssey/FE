@@ -510,6 +510,7 @@
 
 .local-course-distance {
   display: flex;
+  flex: 1;
   align-items: center;
   min-width: 0;
   max-width: 100%;
@@ -617,7 +618,6 @@
 .local-course-stop-controls {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
   column-gap: 8px;
   padding-inline-start: calc(
     var(--local-course-rail-width) + var(--local-course-gap) + 10px
@@ -625,10 +625,11 @@
 }
 
 .local-course-change-slot {
+  flex: none;
   min-height: 32px;
   border: 0;
-  max-width: 100%;
   margin-inline-start: auto;
+  white-space: nowrap;
   padding-inline: 6px;
   background: transparent;
   color: var(--local-plum);
@@ -647,32 +648,39 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 6px;
+  column-gap: 4px;
 }
 
-.local-course-hours {
-  font-size: 11px;
+/* Each part stays whole; the separator ends the line instead of starting
+   the next one when the parts wrap. */
+.local-course-stop-meta > span {
+  white-space: nowrap;
 }
 
-.local-course-hours::before {
-  content: "·";
-  margin-inline-end: 4px;
+.local-course-stop-meta > span:not(:last-child)::after {
+  content: " ·";
 }
 
 /* Up to two server reasons per stop (#83). */
-.local-course-reasons {
+.local-course-timeline .local-place-info > .local-course-reasons {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 4px;
-  margin-top: 4px;
+  margin-top: 2px;
+  color: var(--refresh-muted, #6b7280);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
 }
 
 .local-course-reasons > span {
-  padding: 2px 7px;
-  border-radius: var(--r-pill, 999px);
-  background: color-mix(in srgb, var(--local-plum, #4c2a85) 8%, transparent);
-  color: var(--refresh-text, #1f2937);
-  font-size: 11.5px;
-  font-weight: 550;
-  line-height: 1.45;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.local-course-reasons > .local-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--local-plum, #4a1db0);
 }

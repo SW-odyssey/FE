@@ -63,12 +63,22 @@ body {
 }
 .local-shell.local-refined .local-discovery-controls > .local-category-tabs {
   justify-content: flex-start;
-  flex-wrap: wrap;
+  /* Always one row; a very narrow screen scrolls sideways instead of
+     dropping a tab onto a second line. */
+  flex-wrap: nowrap;
   gap: 8px;
   height: auto;
-  margin: 12px 0 0;
-  padding: 0;
+  margin: 8px 0 -4px;
+  padding: 4px 0;
   border: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.local-shell.local-refined
+  .local-discovery-controls
+  > .local-category-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 @media (max-width: 360px) {
@@ -88,8 +98,9 @@ body {
   gap: 6px;
   flex: none;
   height: 40px;
-  padding: 0 16px;
+  padding: 0 14px;
   border: 1px solid var(--refresh-line);
+  white-space: nowrap;
   border-radius: var(--r-pill);
   background: var(--refresh-card);
   color: var(--refresh-ink);

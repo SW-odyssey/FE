@@ -23,7 +23,6 @@ type Props = Pick<
   | "clock"
   | "contextAreaLabel"
   | "courseDate"
-  | "courseDataMonthLabel"
   | "closedTimeNotice"
   | "courseLocation"
   | "courseOptions"
@@ -47,7 +46,6 @@ export function CourseScreen({
   clock,
   contextAreaLabel,
   courseDate,
-  courseDataMonthLabel,
   closedTimeNotice,
   courseLocation,
   courseOptions,
@@ -194,9 +192,6 @@ export function CourseScreen({
           <p className="local-data-month local-time-notice" role="status">
             {closedTimeNotice}
           </p>
-        )}
-        {courseDataMonthLabel && !loading && (
-          <p className="local-data-month">{courseDataMonthLabel}</p>
         )}
       </div>
 

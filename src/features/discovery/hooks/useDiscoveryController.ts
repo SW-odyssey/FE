@@ -10,7 +10,7 @@ import { previewDataSource, type DiscoveryDataSource } from "../data";
 import { getPreviewCoursePlaceDetail } from "../data/preview";
 import { liveDiscoveryDataSource } from "../data/live-recommendations";
 import { placeSearchDelay, placeSearchTerm } from "../data/place-search";
-import { isServiceArea, selectDataset } from "../data/service-meta";
+import { isServiceArea } from "../data/service-meta";
 import { spacePreferences } from "../filters";
 import { dateLocales, localText } from "../localization";
 import type { LocalPlace } from "../model";
@@ -28,7 +28,6 @@ import {
   areaLabel,
   fallbackAreaIds,
   formatClosedTime,
-  formatReferenceMonth,
   LANGUAGE_KEY,
   slotLabels,
   type Modal,
@@ -493,16 +492,6 @@ export function useDiscoveryController(
     id
       ? areaLabel(id, language, meta?.areas.find((a) => a.id === id)?.name)
       : "";
-  const monthOf = (datasetId?: string) => {
-    if (!meta) return undefined;
-    try {
-      return selectDataset(meta, datasetId).referenceMonth;
-    } catch {
-      return undefined;
-    }
-  };
-  const listReferenceMonth = monthOf();
-  const courseReferenceMonth = monthOf(activeCourseLink?.datasetId);
   const mapDataPending = inCourse
     ? autoCourse.status === "loading"
     : status === "loading";
@@ -950,13 +939,6 @@ export function useDiscoveryController(
     loadMore: data.loadMore,
     areaName,
     areaOptions,
-    dataMonthLabel: listReferenceMonth
-      ? formatReferenceMonth(listReferenceMonth, language)
-      : "",
-    courseDataMonthLabel:
-      courseReferenceMonth && course.route.length
-        ? formatReferenceMonth(courseReferenceMonth, language)
-        : "",
     courseDate,
     courseTimeLabel,
     courseLocation,
