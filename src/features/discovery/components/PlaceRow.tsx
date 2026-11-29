@@ -1,5 +1,9 @@
 import { LocalIcon } from "../../../components/ui/LocalIcon";
-import { cellReasonChip, cellReasonText } from "../cell-reasons";
+import {
+  cellReasonChip,
+  cellReasonText,
+  listCardReason,
+} from "../cell-reasons";
 import type { DiscoveryController } from "../hooks/useDiscoveryController";
 import type { LocalPlace } from "../model";
 import { Photo, type SheetThumbnail } from "./PlacePhoto";
@@ -22,7 +26,7 @@ export function renderPlaceRow(
 ) {
   const { view, mapId, name, kind, areaName, reasonsFor, language } = model;
   const area = areaName(p.area);
-  const reasons = reasonsFor(p);
+  const reason = listCardReason(reasonsFor(p));
   return (
     <button
       key={p.id}
@@ -36,23 +40,15 @@ export function renderPlaceRow(
         caption={(attribution) => (
           <span className="local-place-info">
             <strong>{name(p)}</strong>
-            <span>
-              {kind(p)}
-              {area && `, ${area}`}
-            </span>
-            {reasons.length > 0 && (
-              <span className="local-place-reasons">
+            {/* Same order and separator as the carousel and the detail. */}
+            <span>{area ? `${area} · ${kind(p)}` : kind(p)}</span>
+            {reason && (
+              <span
+                className="local-place-reasons"
+                title={cellReasonText(reason, language)}
+              >
                 <LocalIcon name="sparkles" size={12} />
-                <span>
-                  {reasons.map((code, index) => (
-                    // Same one-line style as the course card reasons: a
-                    // reason never breaks inside, lines break between them.
-                    <span key={code} title={cellReasonText(code, language)}>
-                      {cellReasonChip(code, language)}
-                      {index < reasons.length - 1 && " ·"}
-                    </span>
-                  ))}
-                </span>
+                <span>{cellReasonChip(reason, language)}</span>
               </span>
             )}
             {attribution}

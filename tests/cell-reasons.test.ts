@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   cellReasonChip,
   cellReasonText,
+  listCardReason,
   parseCellReasons,
   type CellReasonCode,
 } from "../src/features/discovery/cell-reasons.ts";
@@ -51,4 +52,14 @@ test("only available cells with known codes are kept, at most two", () => {
   );
   assert.deepEqual(parseCellReasons(undefined), {});
   assert.deepEqual(parseCellReasons([]), {});
+});
+
+test("a list card shows one reason, preferring the more specific one", () => {
+  assert.equal(
+    listCardReason(["VISIT_RELATIVE_HIGH", "AGE30_DISTINCT"]),
+    "AGE30_DISTINCT",
+  );
+  assert.equal(listCardReason(["VISIT_RELATIVE_HIGH"]), "VISIT_RELATIVE_HIGH");
+  assert.equal(listCardReason(["TIME_PEAK", "DAY_DISTINCT"]), "TIME_PEAK");
+  assert.equal(listCardReason([]), undefined);
 });

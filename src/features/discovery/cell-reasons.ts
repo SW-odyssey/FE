@@ -147,6 +147,18 @@ export function parseCellReasons(
   );
 }
 
+/**
+ * @param codes A cell's reasons in server order
+ * @returns The one reason a list card shows, so every card stays one line.
+ * Almost every listed cell has VISIT_RELATIVE_HIGH first, so the card shows
+ * the cell's more specific reason when it has one.
+ */
+export function listCardReason(
+  codes: readonly CellReasonCode[],
+): CellReasonCode | undefined {
+  return codes.find((code) => code !== "VISIT_RELATIVE_HIGH") ?? codes[0];
+}
+
 /** @returns The short chip label for a list card. */
 export function cellReasonChip(
   code: CellReasonCode,
