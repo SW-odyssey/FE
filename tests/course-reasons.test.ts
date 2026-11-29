@@ -54,10 +54,10 @@ test("every reason has a non-empty line in four languages", () => {
   assert.deepEqual(
     languages.map((language) => courseReasonText(reasons[0]!, language)),
     [
-      "Top 3% for visits within 50 m",
-      "주변 50m 방문 상위 3%",
-      "周辺50mの来訪上位3%",
-      "周边50米到访量前3%",
+      "Top\u00a03% for visits within 50 m",
+      "주변 50m 방문 상위\u00a03%",
+      "周辺50m来訪上位\u20603%",
+      "周边50米到访前\u20603%",
     ],
   );
   assert.equal(courseReasonText(reasons[1]!, "ko"), "18:00–19:00 영업 중");

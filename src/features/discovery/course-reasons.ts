@@ -115,10 +115,11 @@ export function courseReasonText(
     case "LOCAL_TOP": {
       const n = reason.percent;
       return {
-        en: `Top ${n}% for visits within 50 m`,
-        ko: `주변 50m 방문 상위 ${n}%`,
-        ja: `周辺50mの来訪上位${n}%`,
-        zh: `周边50米到访量前${n}%`,
+        // A no-break space (U+00A0) or word joiner (U+2060) keeps the rank and its number on the same line.
+        en: `Top\u00a0${n}% for visits within 50 m`,
+        ko: `주변 50m 방문 상위\u00a0${n}%`,
+        ja: `周辺50m来訪上位\u2060${n}%`,
+        zh: `周边50米到访前\u2060${n}%`,
       }[language];
     }
     case "OPEN_DURING_STAY": {

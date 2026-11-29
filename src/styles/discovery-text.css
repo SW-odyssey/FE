@@ -1,0 +1,17 @@
+/*
+ * Line breaking for every screen. Korean breaks between words (spaces), not
+ * inside a word; Japanese and Chinese keep the default per-character breaks.
+ * Long unbroken strings (URLs, store names without spaces) can still wrap.
+ */
+html:lang(ko) .local-shell {
+  word-break: keep-all;
+}
+
+.local-shell {
+  overflow-wrap: anywhere;
+}
+
+/* Avoid a single short word left alone on the last line. */
+.local-shell :is(h1, h2, h3, p, strong) {
+  text-wrap: pretty;
+}
