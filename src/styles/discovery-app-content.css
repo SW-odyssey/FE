@@ -88,7 +88,6 @@
   color: var(--refresh-text, #1f2937);
 }
 
-
 /* Next page of the area list (#78). */
 .local-load-more {
   display: grid;
