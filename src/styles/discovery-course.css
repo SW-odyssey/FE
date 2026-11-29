@@ -664,23 +664,11 @@
 /* Up to two server reasons per stop (#83). */
 .local-course-timeline .local-place-info > .local-course-reasons {
   display: flex;
-  align-items: flex-start;
-  gap: 4px;
+  flex-direction: column;
+  min-width: 0;
   margin-top: 2px;
   color: var(--refresh-muted, #6b7280);
   font-size: 12px;
   font-weight: 500;
   line-height: 16px;
-}
-
-.local-course-reasons > span {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.local-course-reasons > .local-icon {
-  flex: none;
-  margin-top: 2px;
-  color: var(--local-plum, #4a1db0);
 }
