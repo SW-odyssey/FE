@@ -214,17 +214,38 @@ function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
 }
 
 /**
+ * @returns Whether the meta request timed out or lost its connection, which is
+ * what a Cloud Run cold start looks like, rather than the server answering
+ */
+function isTransientFailure(error: unknown) {
+  return (
+    error instanceof TypeError ||
+    (error instanceof DOMException && error.name === "TimeoutError")
+  );
+}
+
+function requestMeta() {
+  return getV2Data<RawMeta>("meta", AbortSignal.timeout(15_000));
+}
+
+/**
  * Share one GET /api/v2/meta between the list, the course and the detail.
  *
  * @param signal Cancels only this caller's wait. The shared request keeps its
  * own 15 s timeout so another screen can still use the response.
- * @returns The parsed metadata. A failed request is forgotten so the next call
- * retries; a success is reused until {@link invalidateServiceMeta}.
+ * @returns The parsed metadata. A timeout or dropped connection is retried once
+ * so the first visit after the BE scaled to zero keeps loading instead of
+ * showing an error. A failed request is forgotten so the next call retries; a
+ * success is reused until {@link invalidateServiceMeta}.
  */
 export function loadServiceMeta(signal?: AbortSignal): Promise<ServiceMeta> {
   signal?.throwIfAborted();
   if (!shared) {
-    const request = getV2Data<RawMeta>("meta", AbortSignal.timeout(15_000))
+    const request = requestMeta()
+      .catch((error: unknown) => {
+        if (!isTransientFailure(error)) throw error;
+        return requestMeta();
+      })
       .then(parseServiceMeta)
       .then((meta) => {
         if (shared === request) resolved = meta;

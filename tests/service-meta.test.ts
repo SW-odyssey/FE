@@ -168,6 +168,37 @@ test("one meta request is shared, a failure can be retried and an abort leaves i
   assert.equal(calls, 3);
 });
 
+test("a meta timeout or dropped connection is retried once, an HTTP error is not", async (t) => {
+  const failures: unknown[] = [
+    new DOMException("The operation timed out.", "TimeoutError"),
+  ];
+  let calls = 0;
+  t.mock.method(globalThis, "fetch", async () => {
+    calls += 1;
+    const failure = failures.shift();
+    if (failure instanceof Response) return failure;
+    if (failure) throw failure;
+    return Response.json({ success: true, data: published });
+  });
+
+  // Cold start: the first request times out, the retry answers.
+  assert.equal((await loadServiceMeta()).datasets.length > 0, true);
+  assert.equal(calls, 2);
+
+  // Two timeouts in a row reach the screen's error and retry button.
+  invalidateServiceMeta();
+  calls = 0;
+  failures.push(new TypeError("fetch failed"), new TypeError("fetch failed"));
+  await assert.rejects(loadServiceMeta(), TypeError);
+  assert.equal(calls, 2);
+
+  // The server answered, so there is nothing to wait out.
+  calls = 0;
+  failures.push(new Response(null, { status: 500 }));
+  await assert.rejects(loadServiceMeta());
+  assert.equal(calls, 1);
+});
+
 test("old area links move to server IDs and Bukchon opens all areas", () => {
   assert.equal(readAreaParam("insa"), "insadong");
   assert.equal(readAreaParam("eulji"), "euljiro");
