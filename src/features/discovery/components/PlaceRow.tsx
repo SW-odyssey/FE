@@ -42,11 +42,17 @@ export function renderPlaceRow(
             </span>
             {reasons.length > 0 && (
               <span className="local-place-reasons">
-                {reasons.map((code) => (
-                  <span key={code} title={cellReasonText(code, language)}>
-                    {cellReasonChip(code, language)}
-                  </span>
-                ))}
+                <LocalIcon name="sparkles" size={12} />
+                <span>
+                  {reasons.map((code, index) => (
+                    // Same one-line style as the course card reasons: a
+                    // reason never breaks inside, lines break between them.
+                    <span key={code} title={cellReasonText(code, language)}>
+                      {cellReasonChip(code, language)}
+                      {index < reasons.length - 1 && " ·"}
+                    </span>
+                  ))}
+                </span>
               </span>
             )}
             {attribution}

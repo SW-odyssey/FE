@@ -108,19 +108,28 @@
   min-width: 160px;
 }
 
-/* List card reasons for the place's 50 m cell (GET /api/v2/cells/reasons). */
+/* List card reasons for the place's 50 m cell (GET /api/v2/cells/reasons),
+   one muted line like the course card reasons. */
 .local-place-info > .local-place-reasons {
   display: flex;
-  flex-wrap: wrap;
+  align-items: flex-start;
   gap: 4px;
-  margin-top: 1px;
+  color: var(--refresh-muted, #6b7280);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
 }
-.local-place-info > .local-place-reasons > span {
-  padding: 1px 7px;
-  border-radius: var(--r-pill, 999px);
-  background: color-mix(in srgb, var(--local-plum, #4c2a85) 8%, transparent);
-  color: var(--refresh-text, #1f2937);
-  font-size: 11.5px;
-  font-weight: 550;
-  line-height: 1.5;
+.local-place-reasons > span {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 4px;
+  min-width: 0;
+}
+.local-place-reasons > span > span {
+  white-space: nowrap;
+}
+.local-place-reasons > .local-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--local-plum, #4a1db0);
 }
