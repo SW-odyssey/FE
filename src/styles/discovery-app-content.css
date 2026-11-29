@@ -88,7 +88,6 @@
   color: var(--refresh-text, #1f2937);
 }
 
-
 /* Next page of the area list (#78). */
 .local-load-more {
   display: grid;
@@ -106,4 +105,26 @@
 
 .local-load-more .local-secondary {
   min-width: 160px;
+}
+
+/* List card reason for the place's 50 m cell (GET /api/v2/cells/reasons):
+   one muted line like the course card reasons. A very narrow screen wraps
+   it instead of cutting off the number. */
+.local-place-info > .local-place-reasons {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  color: var(--refresh-muted, #6b7280);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.local-place-reasons > span {
+  min-width: 0;
+}
+.local-place-reasons > .local-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--local-plum, #4a1db0);
 }
