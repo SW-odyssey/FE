@@ -13,7 +13,6 @@ import {
 } from "../src/features/discovery/data/service-meta.ts";
 import {
   areaLabel,
-  formatReferenceMonth,
   readAreaParam,
 } from "../src/features/discovery/presentation.ts";
 
@@ -179,7 +178,7 @@ test("old area links move to server IDs and Bukchon opens all areas", () => {
   assert.equal(readAreaParam(null), "all");
 });
 
-test("area names and the reference month are shown in four languages", () => {
+test("area names are shown in four languages", () => {
   assert.deepEqual(
     (["en", "ko", "ja", "zh"] as const).map((language) =>
       areaLabel("myeongdong", language),
@@ -187,15 +186,4 @@ test("area names and the reference month are shown in four languages", () => {
     ["Myeongdong", "명동", "明洞", "明洞"],
   );
   assert.equal(areaLabel("seochon", "en", "서촌"), "서촌");
-  assert.deepEqual(
-    (["en", "ko", "ja", "zh"] as const).map((language) =>
-      formatReferenceMonth("2025-12", language),
-    ),
-    [
-      "LG U+ data as of Dec 2025",
-      "LG U+ 2025년 12월 데이터 기준",
-      "LG U+ 2025年12月時点のデータ",
-      "LG U+ 2025年12月数据",
-    ],
-  );
 });

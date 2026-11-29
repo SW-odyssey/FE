@@ -104,89 +104,8 @@ export type VisitTimeChoice = {
   day: number;
   slot: VisitSlot;
 };
-const monthLocales: Record<DiscoveryLanguage, string> = {
-  ko: "ko-KR",
-  en: "en-GB",
-  ja: "ja-JP",
-  zh: "zh-CN",
-};
-/**
- * @param month Dataset `referenceMonth` as YYYY-MM
- * @param language UI language
- * @returns The data reference month line, e.g. "LG U+ data as of Dec 2025"
- */
-export function formatReferenceMonth(
-  month: string,
-  language: DiscoveryLanguage,
-): string {
-  const [year, value] = month.split("-").map(Number);
-  if (!year || !value) return "";
-  const label = new Intl.DateTimeFormat(monthLocales[language], {
-    year: "numeric",
-    month: language === "en" ? "short" : "long",
-    timeZone: "UTC",
-  }).format(Date.UTC(year, value - 1, 1));
-  return {
-    en: `LG U+ data as of ${label}`,
-    ko: `LG U+ ${label} 데이터 기준`,
-    ja: `LG U+ ${label}時点のデータ`,
-    zh: `LG U+ ${label}数据`,
-  }[language];
-}
 /** Radius of GET /api/v2/recommendations around the sent point (BE contract). */
 export const nearbyRadiusMeters = 300;
-/**
- * @param scope Which point the nearby request used
- * @param count Places returned (the route has no paging)
- * @param language UI language
- * @returns e.g. "12 places within 300 m of the map centre"
- */
-export function formatNearbyCount(
-  scope: "map" | "location",
-  count: number,
-  language: DiscoveryLanguage,
-): string {
-  const r = nearbyRadiusMeters;
-  return scope === "map"
-    ? {
-        en: `${count} places within ${r} m of the map centre`,
-        ko: `지도 중심 ${r}m 안 ${count}곳`,
-        ja: `地図の中心から${r}m以内 ${count}件`,
-        zh: `地图中心${r}米内 共${count}家`,
-      }[language]
-    : {
-        en: `${count} places within ${r} m of you`,
-        ko: `내 위치 ${r}m 안 ${count}곳`,
-        ja: `現在地から${r}m以内 ${count}件`,
-        zh: `您附近${r}米内 共${count}家`,
-      }[language];
-}
-/**
- * @param loaded Places shown so far
- * @param total Server match count before paging
- * @param language UI language
- * @returns e.g. "30 of 284 places", or "12 places" once everything is loaded
- */
-export function formatLoadedCount(
-  loaded: number,
-  total: number,
-  language: DiscoveryLanguage,
-): string {
-  const all = Math.max(total, loaded);
-  if (loaded >= all)
-    return {
-      en: `${all} places`,
-      ko: `${all}곳`,
-      ja: `${all}件`,
-      zh: `共${all}家`,
-    }[language];
-  return {
-    en: `${loaded} of ${all} places`,
-    ko: `${all}곳 중 ${loaded}곳`,
-    ja: `${all}件中${loaded}件`,
-    zh: `共${all}家，已显示${loaded}家`,
-  }[language];
-}
 /**
  * @param clock Current instant
  * @param next The next slot window that has data

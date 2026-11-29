@@ -88,9 +88,6 @@
   color: var(--refresh-text, #1f2937);
 }
 
-.local-visit-pattern .local-data-month {
-  margin: 8px 0 0;
-}
 
 /* Next page of the area list (#78). */
 .local-load-more {

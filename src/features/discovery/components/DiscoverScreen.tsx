@@ -3,7 +3,6 @@ import type * as React from "react";
 import { LocalIcon } from "../../../components/ui/LocalIcon";
 import { isOverlapScope } from "../../map/geometry";
 import type { DiscoveryController } from "../hooks/useDiscoveryController";
-import { formatLoadedCount, formatNearbyCount } from "../presentation";
 import { discoveryCopy } from "../recommendation-analysis";
 import { DiscoveryControls } from "./DiscoveryControls";
 import { FeaturedCarousel } from "./FeaturedCarousel";
@@ -29,8 +28,6 @@ type Props = Pick<
   | "modal"
   | "clearMapScope"
   | "mapScope"
-  | "dataMonthLabel"
-  | "total"
   | "nearbyScope"
   | "closedTimeNotice"
   | "hasMore"
@@ -48,19 +45,6 @@ export function DiscoverScreen(props: Props) {
       {props.closedTimeNotice && !query && (
         <p className="local-data-month local-time-notice" role="status">
           {props.closedTimeNotice}
-        </p>
-      )}
-      {status === "success" && !props.mapScopeActive && visible.length > 0 && (
-        <p className="local-data-month" aria-live="polite">
-          {[
-            !query && props.nearbyScope
-              ? formatNearbyCount(props.nearbyScope, visible.length, language)
-              : formatLoadedCount(visible.length, props.total, language),
-            // Name search is not tied to a dataset month.
-            !query && props.dataMonthLabel,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
         </p>
       )}
       {props.mapScopeActive && (

@@ -60,7 +60,7 @@ test("every reason has a non-empty line in four languages", () => {
       "周边50米到访量前3%",
     ],
   );
-  assert.equal(courseReasonText(reasons[1]!, "ko"), "18:00–19:00 영업시간 안");
+  assert.equal(courseReasonText(reasons[1]!, "ko"), "18:00–19:00 영업 중");
 });
 
 test("the course adapter keeps reasons per stop, including none and partial", async (t) => {

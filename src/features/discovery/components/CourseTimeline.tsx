@@ -243,11 +243,19 @@ export function CourseTimeline({
                   </span>
                   {reasons.length > 0 && (
                     <span className="local-course-reasons">
-                      {reasons.slice(0, shownCourseReasons).map((reason) => (
-                        <span key={reason.code}>
-                          {courseReasonText(reason, language)}
-                        </span>
-                      ))}
+                      <LocalIcon name="sparkles" size={12} />
+                      <span>
+                        {reasons
+                          .slice(0, shownCourseReasons)
+                          .map((reason, index, shown) => (
+                            // A reason never breaks inside; lines break
+                            // between reasons, after the separator.
+                            <span key={reason.code}>
+                              {courseReasonText(reason, language)}
+                              {index < shown.length - 1 && " ·"}
+                            </span>
+                          ))}
+                      </span>
                     </span>
                   )}
                   <span className="local-course-photo-credit">
