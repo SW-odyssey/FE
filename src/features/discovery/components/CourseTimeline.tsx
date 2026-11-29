@@ -247,15 +247,12 @@ export function CourseTimeline({
                   </span>
                   {reasons.length > 0 && (
                     <span className="local-course-reasons">
-                      <LocalIcon name="sparkles" size={12} />
-                      <span>
-                        {/* One reason per line, each kept whole. */}
-                        {reasons.slice(0, shownCourseReasons).map((reason) => (
-                          <span key={reason.code}>
-                            {courseReasonText(reason, language)}
-                          </span>
-                        ))}
-                      </span>
+                      {/* One reason per line, each kept whole, no icon. */}
+                      {reasons.slice(0, shownCourseReasons).map((reason) => (
+                        <span key={reason.code}>
+                          {courseReasonText(reason, language)}
+                        </span>
+                      ))}
                     </span>
                   )}
                   <span className="local-course-photo-credit">

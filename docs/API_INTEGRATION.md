@@ -10,7 +10,6 @@
 | ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | -------------- |
 | 서비스 메타(배치·지역·시간대) | `GET /api/v2/meta` 1회 공유                               | `data/service-meta.ts`, `hooks/useServiceMeta.ts`         | #90            |
 | 지역 전체 탐색                | `GET /api/v2/area-recommendations` (페이지)               | `data/live-recommendations.ts`                            | #91            |
-| 목록 카드 추천 이유           | `GET /api/v2/cells/reasons` (페이지당 1회)                | `data/live-recommendations.ts`, `cell-reasons.ts`         | #103           |
 | 지도 중심·내 위치 주변 추천   | `GET /api/v2/recommendations` (반경 300m, 최대 30곳)      | `data/live-recommendations.ts`                            | #91, #93       |
 | 상호 검색·자동완성            | `GET /api/v2/place-search`                                | `data/place-search.ts`                                    | #92            |
 | 장소 상세                     | `GET /api/v2/places/{id}?lang`                            | `data/course-api.ts` `getCoursePlaceDetail`               | #97            |
@@ -50,8 +49,6 @@ v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-o
 | `area-recommendations` | 좌표 없이 지역 탐색       | 지역·조건·종류의 전체 일치 수 | `page`(0부터)·`size=30`·`hasNext`, 「장소 더 보기」로 이어 붙임 |
 | `recommendations`      | 지도 재검색 좌표, 내 위치 | 이번에 받은 수(≤30)           | 없음                                                            |
 
-- 목록 카드의 추천 이유: 지역·주변 목록의 한 페이지마다 `GET /api/v2/cells/reasons`를 1회(서로 다른 `cellId` 최대 30개) 요청하고, 목록과 같은 `datasetId`·`weekday`·`slot`을 보냅니다. `AVAILABLE` 칸의 알려진 코드 중 카드마다 하나를 한 줄로 표시하고(거의 모든 칸에 붙는 `VISIT_RELATIVE_HIGH`보다 그 칸의 다른 이유를 우선, `cell-reasons.ts`), 「더 보기」에서는 새로 나온 칸만 묻습니다. 이유 조회가 실패하면 목록은 그대로 두고 이유만 생략합니다. 상호 검색은 시간과 무관해 이유를 붙이지 않으며, 장소 상세에도 표시하지 않습니다.
-- 문구는 BE 안내를 따릅니다: 비교 대상은 주변이 아니라 전체 칸이고, 연령 코드는 매장 손님 연령 비율이 아니라고 함께 적습니다.
 - 탭: 전체 `categories=food,cafe`(주점은 food), 음식점 `food`, 카페 `cafe`. 지역 경로는 서버가 쇼핑·놀거리를 빼고, 주변 경로는 FE가 뺍니다.
 - 지역·카테고리·시간·언어가 바뀌면 누적 페이지를 버리고 진행 중인 요청을 abort합니다. 늦은 응답은 `createLatestRequest`로 무시합니다.
 - 지도 재검색은 지도에서 가려지지 않은 영역의 중심 좌표를 보내며, 버튼, 지역 칩(「지도 · 300m」)과 빈 결과 안내에 「지도 중심 300m」를 표시합니다. 화면 영역 전체 조회는 별도 BE 계약이 필요합니다.
@@ -69,7 +66,7 @@ v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-o
 
 ## 코스
 
-- 정류장의 `position`·`slot`·`walkMinutes`·`hoursUnknown`·`place.distanceMeters`와 `reasons`를 보존합니다. 이유는 서버 순서의 앞 두 개를 네 언어로, 아이콘이 붙은 회색 보조 문구로 한 줄에 하나씩 표시합니다(「주변 50m 방문 상위 3%」 / 「14:00–15:20 영업 중」). 정류장 번호는 서버 `position`이 아니라 보이는 순서(1부터)입니다. 알 수 없는 코드는 버립니다(`course-reasons.ts`).
+- 정류장의 `position`·`slot`·`walkMinutes`·`hoursUnknown`·`place.distanceMeters`와 `reasons`를 보존합니다. 이유는 서버 순서의 앞 두 개를 네 언어로, 아이콘 없이 회색 보조 문구로 한 줄에 하나씩 표시합니다(「주변 50m 방문 상위 3%」 / 「14:00–15:20 영업 중」). 정류장 번호는 서버 `position`이 아니라 보이는 순서(1부터)입니다. 알 수 없는 코드는 버립니다(`course-reasons.ts`).
 - 언어만 바꾸면 코스를 다시 요청하지 않고 `places/{id}?lang`으로 이름만 바꿉니다. 지도 SDK 때문에 페이지를 다시 불러오는 경우에도 history 상태로 코스를 넘겨 다시 요청하지 않습니다.
 
 ## FE 서버(사진·요약)
