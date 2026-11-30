@@ -100,19 +100,28 @@ test("only active preview filter categories are written to shared URLs", () => {
   }
 });
 
-test("only a missing area or Jongno restores the current-area flag", () => {
-  for (const search of ["", "?area=jongno"]) {
-    const state = readPreviewUrl(search, now, null);
-    assert.equal(state.area, "jongno");
-    assert.equal(state.currentArea, true);
-  }
+test("a missing area follows the device and an explicit area survives reloading", () => {
+  const nearby = serializePreviewUrl({ ...defaults, currentArea: true });
+  assert.equal(nearby.has("area"), false);
+  assert.equal(readPreviewUrl(nearby.toString(), now, null).currentArea, true);
   for (const area of ["", "unknown", "all"]) {
     const state = readPreviewUrl(`?area=${area}`, now, null);
     assert.equal(state.area, "all");
     assert.equal(state.currentArea, false);
   }
-  for (const area of ["ikseon", "insadong", "euljiro", "myeongdong"]) {
-    const state = readPreviewUrl(`?area=${area}`, now, null);
+  for (const area of [
+    "jongno",
+    "ikseon",
+    "insadong",
+    "euljiro",
+    "myeongdong",
+  ]) {
+    const explicit = serializePreviewUrl({
+      ...defaults,
+      area,
+      currentArea: false,
+    });
+    const state = readPreviewUrl(explicit.toString(), now, null);
     assert.equal(state.area, area);
     assert.equal(state.currentArea, false);
   }
