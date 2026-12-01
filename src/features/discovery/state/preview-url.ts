@@ -56,6 +56,7 @@ export type PreviewUrlSelection = Pick<
   | "category"
   | "language"
 > & {
+  currentArea?: boolean;
   slot: VisitSlot;
   sheet: SheetState;
   courseMap?: boolean;
@@ -127,7 +128,7 @@ export function readPreviewUrl(
       },
     }),
     area: params.has("area") ? state.area : "jongno",
-    currentArea: !params.has("area") || state.area === "jongno",
+    currentArea: !params.has("area"),
     ...(mapSearchOrigin && { mapSearchOrigin }),
     place: state.place,
     modal:
@@ -167,7 +168,7 @@ export function serializePreviewUrl(
 ): URLSearchParams {
   const params = new URLSearchParams();
   params.set("view", state.view);
-  params.set("area", state.area);
+  if (!state.currentArea) params.set("area", state.area);
   if (state.place) params.set("place", state.place);
   params.set("lang", state.language);
   if (state.query) params.set("q", state.query);

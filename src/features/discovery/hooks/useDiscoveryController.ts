@@ -5,6 +5,7 @@ import type { MapPlaceGroup } from "../../map/geometry";
 import { inMapScope } from "../../map/geometry";
 import { googleMapsNeedsReload } from "../../map/google/load-sdk";
 import { type SheetState } from "../../map/sheet-motion";
+import { useGrantedDeviceLocation } from "../../map/useDeviceLocation";
 import { defaultCourseOptions, type CourseOptions } from "../course";
 import { previewDataSource, type DiscoveryDataSource } from "../data";
 import { getPreviewCoursePlaceDetail } from "../data/preview";
@@ -150,6 +151,17 @@ export function useDiscoveryController(
     return () => clearTimeout(timer);
   }, [typedSearch, searchComposing]);
   const searchTerm = typedSearch ? settledSearch : "";
+  const locatingOnLaunch = useGrantedDeviceLocation(
+    liveRecommendations &&
+      restored &&
+      currentArea &&
+      !currentLocation &&
+      view === "discover" &&
+      !selectedId &&
+      !mapSearchOrigin &&
+      !typedSearch,
+    setCurrentLocation,
+  );
   const ko = language === "ko";
   const t = (en: string, kr: string) => localText(language, en, kr);
   // Automatic time follows the server slot windows; between them there is
@@ -365,6 +377,7 @@ export function useDiscoveryController(
     const params = serializePreviewUrl({
       view,
       area,
+      currentArea,
       place: selectedId,
       language,
       query,
@@ -390,6 +403,7 @@ export function useDiscoveryController(
     restored,
     view,
     area,
+    currentArea,
     selectedId,
     language,
     query,
@@ -427,7 +441,8 @@ export function useDiscoveryController(
   const data = useDiscoveryData({
     source,
     queryEnabled:
-      !liveRecommendations || (restored && !inCourse && Boolean(meta)),
+      !liveRecommendations ||
+      (restored && !inCourse && !locatingOnLaunch && Boolean(meta)),
     draftEnabled: !liveRecommendations || modal === "filters",
     query: appliedQuery,
     detailQuery: inCourse
@@ -469,7 +484,7 @@ export function useDiscoveryController(
     detailStatus,
   } = data;
   const status =
-    liveRecommendations && !meta
+    liveRecommendations && (!meta || locatingOnLaunch)
       ? serviceMeta.status === "error"
         ? ("error" as const)
         : ("loading" as const)
@@ -570,10 +585,12 @@ export function useDiscoveryController(
     nextLang = language,
     mode: "push" | "replace" = "replace",
     nextCourseMap = courseMap,
+    nextCurrentArea = currentArea,
   ) {
     const p = serializePreviewUrl({
       view: nextView,
       area: nextArea,
+      currentArea: nextCurrentArea,
       place: nextPlace,
       language: nextLang,
       query,
@@ -683,25 +700,32 @@ export function useDiscoveryController(
       });
     setCourseOptions(next);
   }
-  function chooseArea(next: DiscoveryArea) {
+  function chooseArea(next: DiscoveryArea, useCurrentLocation = false) {
     setCourseLink(undefined);
-    setCurrentArea(false);
+    setCurrentArea(useCurrentLocation);
     setMapSearchOrigin(null);
     setMapId(null);
     setArea(next);
     if (modal) closeModal();
     setSheet("half");
-    url(view, selectedId, next);
+    url(
+      view,
+      selectedId,
+      next,
+      language,
+      "replace",
+      courseMap,
+      useCurrentLocation,
+    );
   }
   /** Apply a device location selected by the user. */
   function updateDeviceLocation(point: Coordinate) {
     if (currentArea) setCourseLink(undefined);
     setCurrentLocation(point);
   }
-  /** 프리뷰의 내 위치는 종로 기본 영역으로 이동합니다. */
+  /** 내 위치를 사용하고 좌표가 없으면 기본 지역인 종로를 보여줍니다. */
   function selectPreviewLocation() {
-    chooseArea("jongno");
-    setCurrentArea(true);
+    chooseArea("jongno", true);
   }
   function chooseCategory(next: DiscoveryCategory) {
     setMapId(null);
@@ -833,11 +857,13 @@ export function useDiscoveryController(
   const contextAreaLabel =
     mapSearchOrigin && !inCourse
       ? t("Map · 300 m", "지도 · 300m")
-      : area === "ikseon" && language === "en"
-        ? "Ikseon"
-        : area === "all" && language === "ja"
-          ? "全エリア"
-          : areaName(area) || areaLabel(area, language);
+      : liveRecommendations && currentArea && currentLocation
+        ? t("Nearby", "내 주변")
+        : area === "ikseon" && language === "en"
+          ? "Ikseon"
+          : area === "all" && language === "ja"
+            ? "全エリア"
+            : areaName(area) || areaLabel(area, language);
   function returnToFilters() {
     setTimeReturn(null);
     setModal("filters");

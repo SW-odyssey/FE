@@ -45,3 +45,56 @@ export function useDeviceLocation(onLocate: (point: Coordinate) => void) {
 
   return { locate, status };
 }
+
+/** Reads an already-authorized location once, without opening a permission prompt. */
+export function useGrantedDeviceLocation(
+  enabled: boolean,
+  onLocate: (point: Coordinate) => void,
+) {
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!enabled || settled) return;
+
+    let active = true;
+    const timer = window.setTimeout(finish, 3_500);
+    function finish(point?: Coordinate) {
+      if (!active) return;
+      active = false;
+      window.clearTimeout(timer);
+      if (point) onLocate(point);
+      setSettled(true);
+    }
+
+    async function locateIfGranted() {
+      try {
+        const permission = await navigator.permissions?.query({
+          name: "geolocation",
+        });
+        if (
+          !active ||
+          permission?.state !== "granted" ||
+          !navigator.geolocation
+        ) {
+          finish();
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          ({ coords }) =>
+            finish({ lat: coords.latitude, lng: coords.longitude }),
+          () => finish(),
+          { maximumAge: 60_000, timeout: 3_000 },
+        );
+      } catch {
+        finish();
+      }
+    }
+
+    void locateIfGranted();
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [enabled, onLocate, settled]);
+
+  return enabled && !settled;
+}
