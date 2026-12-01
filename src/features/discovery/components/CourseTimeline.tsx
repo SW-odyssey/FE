@@ -186,6 +186,9 @@ export function CourseTimeline({
     changeFromHere,
     exiting,
   }: Row) {
+    const visibleReasons = reasons
+      .filter(({ code }) => code !== "OPEN_DURING_STAY")
+      .slice(0, shownCourseReasons);
     return (
       <div key={place.id} className="local-course-row-content">
         {index > 0 && (
@@ -245,10 +248,10 @@ export function CourseTimeline({
                       </span>
                     )}
                   </span>
-                  {reasons.length > 0 && (
+                  {visibleReasons.length > 0 && (
                     <span className="local-course-reasons">
                       {/* One reason per line, each kept whole, no icon. */}
-                      {reasons.slice(0, shownCourseReasons).map((reason) => (
+                      {visibleReasons.map((reason) => (
                         <span key={reason.code}>
                           {courseReasonText(reason, language)}
                         </span>

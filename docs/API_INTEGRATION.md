@@ -66,7 +66,7 @@ v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-o
 
 ## 코스
 
-- 정류장의 `position`·`slot`·`walkMinutes`·`hoursUnknown`·`place.distanceMeters`와 `reasons`를 보존합니다. 이유는 서버 순서의 앞 두 개를 네 언어로, 아이콘 없이 회색 보조 문구로 한 줄에 하나씩 표시합니다(「주변 50m 방문 상위 3%」 / 「14:00–15:20 영업 중」). 정류장 번호는 서버 `position`이 아니라 보이는 순서(1부터)입니다. 알 수 없는 코드는 버립니다(`course-reasons.ts`).
+- 정류장의 `position`·`slot`·`walkMinutes`·`hoursUnknown`·`place.distanceMeters`와 `reasons`를 보존합니다. 이유는 영업 중 안내를 제외하고 서버 순서의 앞 두 개를 네 언어로, 아이콘 없이 회색 보조 문구로 한 줄에 하나씩 표시합니다(「주변 50m 방문 상위 3%」 / 「이 구역이 가장 붐비는 시간」). 정류장 번호는 서버 `position`이 아니라 보이는 순서(1부터)입니다. 알 수 없는 코드는 버립니다(`course-reasons.ts`).
 - 언어만 바꾸면 코스를 다시 요청하지 않고 `places/{id}?lang`으로 이름만 바꿉니다. 지도 SDK 때문에 페이지를 다시 불러오는 경우에도 history 상태로 코스를 넘겨 다시 요청하지 않습니다.
 
 ## FE 서버(v2 프록시·사진)
