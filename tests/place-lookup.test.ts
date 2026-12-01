@@ -57,6 +57,20 @@ test("concurrent photo and summary requests for one store share one lookup", asy
   assert.equal(urls.length, 1);
 });
 
+test("place lookups reject redirects without following them on Pages", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", async () =>
+    Response.redirect("https://unrelated.example/places/7", 307),
+  );
+  const signal = new AbortController().signal;
+  const headers = new Headers({ "X-Odyssey-Proxy": "test-secret" });
+  await assert.rejects(
+    lookupPlaceRow("7", signal, prod, 0, headers),
+    /Place lookup returned HTTP 307/,
+  );
+  assert.equal(fetch.mock.callCount(), 1);
+  assert.equal(fetch.mock.calls[0].arguments[1]?.redirect, "manual");
+});
+
 test("other stores and other environments are looked up separately", async (t) => {
   const urls = count(t);
   const { signal } = new AbortController();

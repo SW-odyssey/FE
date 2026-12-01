@@ -180,7 +180,7 @@ async function fetchPlaceRow(
   if (!response) {
     const upstream = await fetch(url, {
       headers,
-      redirect: "error",
+      redirect: "manual",
       signal: AbortSignal.timeout(10_000),
     });
     if (upstream.status === 404) return null;
