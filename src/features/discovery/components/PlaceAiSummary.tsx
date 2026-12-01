@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { LocalIcon } from "../../../components/ui/LocalIcon";
-import type { PlaceSummary } from "../data/place-summary";
+import { getPlaceSummary, type PlaceSummary } from "../data/place-summary";
 import { localText } from "../localization";
 import type { DiscoveryLanguage } from "../model";
 
@@ -22,27 +22,17 @@ export function PlaceAiSummary({
   }>();
   const livePlace = /^\d+$/.test(id);
   const enabled = livePlace && Boolean(googlePlaceId) && !curatedSummary;
-  const key = new URLSearchParams({ id, lang: language }).toString();
+  const key = `${id}:${language}`;
   useEffect(() => {
     if (!enabled) return;
     const controller = new AbortController();
-    fetch(`/api/place-summary?${key}`, {
-      method: "POST",
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then(async (response) => {
-        const payload =
-          response.status === 200
-            ? ((await response.json()) as PlaceSummary)
-            : null;
-        if (!controller.signal.aborted) setResponse({ key, result: payload });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setResponse({ key, result: null });
+    getPlaceSummary(id, language, controller.signal)
+      .catch(() => null)
+      .then((result) => {
+        if (!controller.signal.aborted) setResponse({ key, result });
       });
     return () => controller.abort();
-  }, [enabled, key]);
+  }, [enabled, id, key, language]);
   const grounded = response?.key === key ? response.result : null;
   const summary = curatedSummary || grounded?.summary;
   const pending = enabled && response?.key !== key;
