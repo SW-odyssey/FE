@@ -7,6 +7,7 @@ import {
   type PlaceServerEnv,
   isOdysseyPlaceId,
   lookupPlaceRow,
+  odysseyRequestHeaders,
   placeLanguage,
 } from "./place-request.ts";
 
@@ -61,6 +62,7 @@ export async function handlePlacePhotos(
   key: string | undefined,
   limiter?: RateLimitBinding,
   env?: PlaceServerEnv,
+  cloudflareClientIp?: string | null,
 ): Promise<Response> {
   const url = new URL(request.url);
   const config = readPlaceConfig(env);
@@ -98,7 +100,13 @@ export async function handlePlacePhotos(
   }
 
   try {
-    const row = await lookupPlaceRow(id, signal, config.apiOrigin);
+    const row = await lookupPlaceRow(
+      id,
+      signal,
+      config.apiOrigin,
+      undefined,
+      odysseyRequestHeaders(env, cloudflareClientIp),
+    );
     if (!row) return new Response(null, { status: 404, headers });
     const googleId = row.googlePlaceId;
     if (!googleId || !/^[\w-]{1,256}$/.test(googleId))

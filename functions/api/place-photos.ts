@@ -19,5 +19,6 @@ export function onRequestGet({
     env.GOOGLE_PLACES_API_KEY,
     env.PLACE_PHOTOS_RATE_LIMITER,
     env,
+    request.headers.get("CF-Connecting-IP"),
   );
 }

@@ -29,7 +29,6 @@ type Props = Pick<
   | "clearMapScope"
   | "mapScope"
   | "nearbyScope"
-  | "closedTimeNotice"
   | "hasMore"
   | "moreStatus"
   | "loadMore"
@@ -42,11 +41,6 @@ export function DiscoverScreen(props: Props) {
   return (
     <div key="places" className="local-content local-places" ref={scroll}>
       <DiscoveryControls {...props} />
-      {props.closedTimeNotice && !query && (
-        <p className="local-data-month local-time-notice" role="status">
-          {props.closedTimeNotice}
-        </p>
-      )}
       {props.mapScopeActive && (
         <div className="local-scope-row">
           <span>

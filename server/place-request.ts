@@ -23,6 +23,8 @@ export type PlaceServerEnv = {
   NEXT_PUBLIC_ODYSSEY_API_BASE_URL?: string;
   /** Comma-separated hosts, `*.example.pages.dev` allowed for previews. */
   PLACE_ALLOWED_HOSTS?: string;
+  /** Shared Cloud Run proxy secret, set only in the server runtime. */
+  ODYSSEY_PROXY_SECRET?: string;
 };
 
 export type PlaceServerConfig = {
@@ -119,6 +121,20 @@ export function placeLanguage(
   return languages.find((language) => language === lang);
 }
 
+/** Build outgoing headers without copying values supplied by the browser. */
+export function odysseyRequestHeaders(
+  env?: PlaceServerEnv,
+  cloudflareClientIp?: string | null,
+): Headers {
+  const headers = new Headers({ Accept: "application/json" });
+  const secret = env?.ODYSSEY_PROXY_SECRET?.trim();
+  const address = cloudflareClientIp?.trim();
+  if (secret) headers.set("X-Odyssey-Proxy", secret);
+  if (address && /^[0-9a-f:.]+$/i.test(address))
+    headers.set("X-Forwarded-For", address);
+  return headers;
+}
+
 type Lookup = { expires: number; row: Promise<PlaceRow | null> };
 /** Short enough for store edits to show up quickly, long enough for one visit. */
 export const placeLookupTtlMs = 60_000;
@@ -154,12 +170,17 @@ function edgeCache(): EdgeCache | undefined {
   return (globalThis as { caches?: { default?: EdgeCache } }).caches?.default;
 }
 
-async function fetchPlaceRow(url: URL): Promise<PlaceRow | null> {
+async function fetchPlaceRow(
+  url: URL,
+  headers?: Headers,
+): Promise<PlaceRow | null> {
   const cache = edgeCache();
   const key = new Request(url.href);
   let response = await cache?.match(key).catch(() => undefined);
   if (!response) {
     const upstream = await fetch(url, {
+      headers,
+      redirect: "error",
       signal: AbortSignal.timeout(10_000),
     });
     if (upstream.status === 404) return null;
@@ -195,6 +216,7 @@ export function lookupPlaceRow(
   signal: AbortSignal,
   apiOrigin: string = odysseyApiOrigin,
   now = Date.now(),
+  headers?: Headers,
 ): Promise<PlaceRow | null> {
   const key = `${apiOrigin}|${id}`;
   let lookup = lookups.get(key);
@@ -204,7 +226,10 @@ export function lookupPlaceRow(
       const oldest = lookups.keys().next().value;
       if (oldest !== undefined) lookups.delete(oldest);
     }
-    const row = fetchPlaceRow(new URL(`/api/v2/places/${id}`, apiOrigin));
+    const row = fetchPlaceRow(
+      new URL(`/api/v2/places/${id}`, apiOrigin),
+      headers,
+    );
     const entry = { expires: now + placeLookupTtlMs, row };
     // A failure is not reused; the next caller asks again.
     row.catch(() => {

@@ -276,6 +276,7 @@
   }
 
   .local-shell.local-refined.local-responsive-web .local-detail-hero {
+    width: 100%;
     max-height: 350px;
   }
 

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { v2Time } from "../src/features/discovery/data/v2-client.ts";
 import { parseServiceMeta } from "../src/features/discovery/data/service-meta.ts";
-import { formatClosedTime } from "../src/features/discovery/presentation.ts";
 import {
   autoVisit,
   defaultSlotWindows,
@@ -100,26 +99,5 @@ test("the result is the same on any device timezone", () => {
   assert.deepEqual(
     [autoVisit(instant, windows).slot, autoVisit(instant, windows).visitDate],
     ["late", "2026-11-27"],
-  );
-});
-
-test("the closed-time notice names the current time and the shown slot", () => {
-  const clock = new Date("2026-11-27T07:00+09:00");
-  const next = at("2026-11-27T07:00");
-  assert.deepEqual(
-    (
-      [
-        ["en", "Lunch"],
-        ["ko", "점심"],
-        ["ja", "昼食"],
-        ["zh", "午间"],
-      ] as const
-    ).map(([language, name]) => formatClosedTime(clock, next, name, language)),
-    [
-      "No visit data at 07:00. Showing lunch (11:00–13:00).",
-      "지금(07:00)은 방문 데이터가 없는 시간이에요. 점심(11:00–13:00) 추천을 보여 드려요.",
-      "現在（07:00）は来訪データがない時間帯です。昼食（11:00–13:00）のおすすめを表示しています。",
-      "当前（07:00）没有到访数据。正在显示午间（11:00–13:00）的推荐。",
-    ],
   );
 });

@@ -23,7 +23,6 @@ type Props = Pick<
   | "clock"
   | "contextAreaLabel"
   | "courseDate"
-  | "closedTimeNotice"
   | "courseLocation"
   | "courseOptions"
   | "courseStartSlot"
@@ -46,7 +45,6 @@ export function CourseScreen({
   clock,
   contextAreaLabel,
   courseDate,
-  closedTimeNotice,
   courseLocation,
   courseOptions,
   courseStartSlot,
@@ -188,11 +186,6 @@ export function CourseScreen({
               {t("Using the selected area", "선택한 지역을 기준으로 추천해요")}
             </p>
           )}
-        {closedTimeNotice && !autoCourse.link?.startSlot && (
-          <p className="local-data-month local-time-notice" role="status">
-            {closedTimeNotice}
-          </p>
-        )}
       </div>
 
       {updating && (

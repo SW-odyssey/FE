@@ -1,23 +1,23 @@
 # API 연동
 
-2026-11-27 기준. 운영 앱(`/`)은 Odyssey v2 API를 직접 호출하는 `liveDiscoveryDataSource`를 쓰고, `/guide`·디자인 도구만 동기 샘플 `previewDataSource`를 씁니다. 응답 필드는 [BE 응답 계약 #104](https://github.com/SW-odyssey/BE/pull/104)를 따르며, FE가 지금 읽지 않는 공개 필드도 삭제를 전제로 하지 않습니다.
+2026-11-27 기준. 운영 앱(`/`)은 같은 도메인의 `/api/v2/*`를 통해 Odyssey를 호출하는 `liveDiscoveryDataSource`를 쓰고, `/guide`·디자인 도구만 동기 샘플 `previewDataSource`를 씁니다. 응답 필드는 [BE 응답 계약 #104](https://github.com/SW-odyssey/BE/pull/104)를 따르며, FE가 지금 읽지 않는 공개 필드도 삭제를 전제로 하지 않습니다.
 
 후속 작업 추적: [FE #76](https://github.com/SW-odyssey/FE/issues/76). 아래 표의 「PR」은 이 문서 기준 변경이 들어간 PR입니다.
 
 ## 연결 상태
 
-| 화면·기능                     | 요청                                                      | 코드                                                      | PR             |
-| ----------------------------- | --------------------------------------------------------- | --------------------------------------------------------- | -------------- |
-| 서비스 메타(배치·지역·시간대) | `GET /api/v2/meta` 1회 공유                               | `data/service-meta.ts`, `hooks/useServiceMeta.ts`         | #90            |
-| 지역 전체 탐색                | `GET /api/v2/area-recommendations` (페이지)               | `data/live-recommendations.ts`                            | #91            |
-| 지도 중심·내 위치 주변 추천   | `GET /api/v2/recommendations` (반경 300m, 최대 30곳)      | `data/live-recommendations.ts`                            | #91, #93       |
-| 상호 검색·자동완성            | `GET /api/v2/place-search`                                | `data/place-search.ts`                                    | #92            |
-| 장소 상세                     | `GET /api/v2/places/{id}?lang`                            | `data/course-api.ts` `getCoursePlaceDetail`               | #97            |
-| 방문 그래프                   | `GET /api/v2/cells/{id}/visit-pattern`                    | `data/visit-pattern.ts`                                   | 기존           |
-| 코스                          | `GET /api/v2/course-recommendations`                      | `data/course-api.ts`, `hooks/useCourseRecommendations.ts` | #95, #96       |
-| 사진·영업정보                 | FE 서버 `GET /api/place-photos` → Google Places           | `server/place-photos.ts`                                  | #98, #99, #100 |
-| AI 요약                       | FE 서버 `POST /api/place-summary` → Gemini Maps Grounding | `server/place-summary.ts`                                 | #98, #99, #100 |
-| 추천 검토 화면                | FE 서버 `/api/recommendation-review` → 외부 Sites         | `functions/api/recommendation-review.ts`                  | #101           |
+| 화면·기능                     | 요청                                                 | 코드                                                      | PR             |
+| ----------------------------- | ---------------------------------------------------- | --------------------------------------------------------- | -------------- |
+| 서비스 메타(배치·지역·시간대) | `GET /api/v2/meta` 1회 공유                          | `data/service-meta.ts`, `hooks/useServiceMeta.ts`         | #90            |
+| 지역 전체 탐색                | `GET /api/v2/area-recommendations` (페이지)          | `data/live-recommendations.ts`                            | #91            |
+| 지도 중심·내 위치 주변 추천   | `GET /api/v2/recommendations` (반경 300m, 최대 30곳) | `data/live-recommendations.ts`                            | #91, #93       |
+| 상호 검색·자동완성            | `GET /api/v2/place-search`                           | `data/place-search.ts`                                    | #92            |
+| 장소 상세                     | `GET /api/v2/places/{id}?lang`                       | `data/course-api.ts` `getCoursePlaceDetail`               | #97            |
+| 방문 그래프                   | `GET /api/v2/cells/{id}/visit-pattern`               | `data/visit-pattern.ts`                                   | 기존           |
+| 코스                          | `GET /api/v2/course-recommendations`                 | `data/course-api.ts`, `hooks/useCourseRecommendations.ts` | #95, #96       |
+| 사진·영업정보                 | FE 서버 `GET /api/place-photos` → Google Places      | `server/place-photos.ts`                                  | #98, #99, #100 |
+| AI 요약                       | `GET /api/v2/places/{id}/summary?lang`               | `data/place-summary.ts`                                   | #105           |
+| 추천 검토 화면                | FE 서버 `/api/recommendation-review` → 외부 Sites    | `functions/api/recommendation-review.ts`                  | #101           |
 
 v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-odyssey/BE/pull/99)), FE의 v1 전용 변환도 제거했습니다(#89).
 
@@ -38,7 +38,7 @@ v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-o
 ## 시간대와 요일
 
 - 자동 시간은 메타 `slotWindows`로 판단합니다(11~13, 14~17, 18~21, 22~익일 01시, 시작 포함·끝 제외). 메타 전과 미리보기만 같은 값의 기본 창을 씁니다(`visit-time.ts`).
-- 창 사이(예: 07:00, 13:00~14:00, 01:00 이후)는 「다음 · 점심 11:00」과 자료 없음 안내를 표시하고 다음 창으로 요청합니다.
+- 창 사이(예: 07:00, 13:00~14:00, 01:00 이후)는 시간 칩에 「다음 · 점심 11:00」을 표시하고 다음 창으로 요청합니다.
 - 자동 현재 시각의 자정~01:00은 전날 심야로 요청합니다. 토요일 00:30 → `weekday=fri&slot=late_night`. 사용자가 고른 날짜·시간대는 그날 그대로입니다.
 - 화면 슬롯 `evening`·`late`는 API `dinner`·`late_night`입니다(`v2Time`).
 
@@ -69,12 +69,12 @@ v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-o
 - 정류장의 `position`·`slot`·`walkMinutes`·`hoursUnknown`·`place.distanceMeters`와 `reasons`를 보존합니다. 이유는 서버 순서의 앞 두 개를 네 언어로, 아이콘 없이 회색 보조 문구로 한 줄에 하나씩 표시합니다(「주변 50m 방문 상위 3%」 / 「14:00–15:20 영업 중」). 정류장 번호는 서버 `position`이 아니라 보이는 순서(1부터)입니다. 알 수 없는 코드는 버립니다(`course-reasons.ts`).
 - 언어만 바꾸면 코스를 다시 요청하지 않고 `places/{id}?lang`으로 이름만 바꿉니다. 지도 SDK 때문에 페이지를 다시 불러오는 경우에도 history 상태로 코스를 넘겨 다시 요청하지 않습니다.
 
-## FE 서버(사진·요약)
+## FE 서버(v2 프록시·사진)
 
 | 변수                                                      | 위치                   | 설명                                                                   |
 | --------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------- |
-| `NEXT_PUBLIC_ODYSSEY_API_BASE_URL`                        | 브라우저 빌드          | 비우면 운영 API. 값이 잘못되면 운영으로 대체하지 않음                  |
-| `ODYSSEY_API_BASE_URL`                                    | Next 서버·Pages 런타임 | 사진·요약의 장소 조회. 없으면 위 값, 그것도 없으면 운영                |
+| `ODYSSEY_API_BASE_URL`                                    | Next 서버·Pages 런타임 | 프록시와 서버 장소 조회. 비우면 운영 BE                                |
+| `ODYSSEY_PROXY_SECRET`                                    | 서버 비밀              | Cloud Run 프록시 비밀값과 동일                                         |
 | `PLACE_ALLOWED_HOSTS`                                     | Next 서버·Pages 런타임 | 쉼표 구분, `*.프로젝트.pages.dev` 허용. 비우면 운영 도메인과 localhost |
 | `GOOGLE_PLACES_API_KEY`, `GEMINIAI_API_KEY`               | 서버 비밀              | 공유 파일에는 이름과 빈 값만                                           |
 | `PLACE_PHOTOS_RATE_LIMITER`, `PLACE_SUMMARY_RATE_LIMITER` | Pages 바인딩(선택)     | 인스턴스 사이에 공유되는 요청 한도                                     |
@@ -82,7 +82,9 @@ v1 경로(`/api/v1/*`)는 BE에서 제거됐고([BE #99](https://github.com/SW-o
 
 - 요청 한도: Odyssey 조회와 Google·Gemini 호출 전에 확인하고 초과 시 429·`Retry-After`. 바인딩이 없으면 인스턴스별 한도만 동작합니다(#98).
 - 장소 기본 정보 조회는 origin·ID별로 60초 공유하고, Pages에서는 위치별 Cache API에도 저장합니다. Google·Gemini 응답은 저장하지 않습니다(#100).
-- Gemini 요약은 해당 Google Place ID를 인용한 결과만 원문·출처와 함께 표시합니다.
+- Cloudflare에서 받은 방문자 주소를 v2 프록시와 사진용 장소 조회의 `X-Forwarded-For`에 넣습니다. 브라우저가 보낸 주소 헤더는 사용하지 않습니다.
+- Cloud Run의 비밀값 검사는 FE 경유로 목록·상세·코스·사진·요약을 확인한 뒤 켭니다([BE #110](https://github.com/SW-odyssey/BE/pull/110)).
+- 앱은 BE 요약과 출처가 있으면 표시합니다. 기존 `/api/place-summary` 경로의 제거와 Pages Gemini 키 정리는 전환 배포 후에 진행합니다.
 
 ## 확인 중인 항목
 

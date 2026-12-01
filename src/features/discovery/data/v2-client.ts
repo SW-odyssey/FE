@@ -1,15 +1,6 @@
 import type { VisitSlot } from "../model.ts";
 import type { ApiSlot } from "./api-mapping.ts";
-import { odysseyApiOrigin, parseApiOrigin } from "./odyssey-api-origin.ts";
-
-const configuredBase = process.env.NEXT_PUBLIC_ODYSSEY_API_BASE_URL;
-/**
- * Browser API origin, fixed at build time. Unset uses production; a set but
- * invalid value fails every request instead of silently using production.
- */
-const base = configuredBase?.trim()
-  ? (parseApiOrigin(configuredBase) ?? "invalid:")
-  : odysseyApiOrigin;
+import { odysseyApiOrigin } from "./odyssey-api-origin.ts";
 
 const apiSlots: Record<VisitSlot, ApiSlot> = {
   lunch: "lunch",
@@ -48,7 +39,9 @@ export async function getV2Data<T>(
   signal?: AbortSignal,
   search?: URLSearchParams,
 ): Promise<T> {
-  const url = new URL(`/api/v2/${resource}`, base);
+  const origin =
+    typeof window === "undefined" ? odysseyApiOrigin : window.location.origin;
+  const url = new URL(`/api/v2/${resource}`, origin);
   if (search) url.search = search.toString();
   const response = await fetch(url, { signal });
   if (!response.ok) throw new V2RequestError(response.status);

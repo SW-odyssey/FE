@@ -28,7 +28,6 @@ import {
 import {
   areaLabel,
   fallbackAreaIds,
-  formatClosedTime,
   LANGUAGE_KEY,
   slotLabels,
   type Modal,
@@ -938,10 +937,6 @@ export function useDiscoveryController(
     autoCourse: course,
     autoSlot: now.slot,
     slotHours,
-    closedTimeNotice:
-      autoTime && !now.open
-        ? formatClosedTime(clock, now, slotLabels[language][now.slot], language)
-        : "",
     searchSuggestions:
       liveRecommendations &&
       searchTerm &&
